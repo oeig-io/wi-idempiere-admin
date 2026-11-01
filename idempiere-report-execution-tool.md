@@ -28,7 +28,7 @@ This is important because AI agents need to generate reports, confirm layout cha
 
 ## Prerequisites
 
-The account credentials live in a private skill, not in this repo. Source the loader from `idempiere-production-access-tool` (private repo `wi-idempiere-oeig`) — it exports `IDEMPIERE_API_URL` and the account credentials. Set `API_URL="${IDEMPIERE_API_URL:-http://localhost:8080/api/v1}"` once per session; the authentication steps in the `idempiere-rest-api-tool` skill produce the `SESSION_TOKEN` these blocks use.
+The account credentials live in a private skill, not in this repo. Source the loader from `idempiere-production-access-tool` (in your tenant's private `wi-idempiere-<your-tenant>` repo) — it exports `IDEMPIERE_API_URL` and the account credentials. Set `API_URL="${IDEMPIERE_API_URL:-http://localhost:8080/api/v1}"` once per session; the authentication steps in the `idempiere-rest-api-tool` skill produce the `SESSION_TOKEN` these blocks use.
 
 ## Concepts
 

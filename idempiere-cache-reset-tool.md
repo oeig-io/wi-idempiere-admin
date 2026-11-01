@@ -72,7 +72,7 @@ Before running cache reset programmatically, ensure:
 
 ### REST API Pattern
 
-**Prerequisite:** source the loader from the `idempiere-production-access-tool` skill (private repo `wi-idempiere-oeig`) — it exports `IDEMPIERE_API_URL` and the account credentials.
+**Prerequisite:** source the loader from the `idempiere-production-access-tool` skill (in your tenant's private `wi-idempiere-<your-tenant>` repo) — it exports `IDEMPIERE_API_URL` and the account credentials.
 
 ```bash
 #!/usr/bin/env bash

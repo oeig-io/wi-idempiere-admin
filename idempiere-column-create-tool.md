@@ -22,7 +22,7 @@ The purpose of this document is to describe how to add columns to existing table
 
 ## Prerequisites
 
-- Source the loader from the `idempiere-production-access-tool` skill (private repo `wi-idempiere-oeig`) — it exports `IDEMPIERE_API_URL` and the account credentials; set `API_URL="${IDEMPIERE_API_URL:-http://localhost:8080/api/v1}"` and take `SESSION_TOKEN` from the `idempiere-rest-api-tool` skill's authentication steps
+- Source the loader from the `idempiere-production-access-tool` skill (in your tenant's private `wi-idempiere-<your-tenant>` repo) — it exports `IDEMPIERE_API_URL` and the account credentials; set `API_URL="${IDEMPIERE_API_URL:-http://localhost:8080/api/v1}"` and take `SESSION_TOKEN` from the `idempiere-rest-api-tool` skill's authentication steps
 - Always: check for existing AD_Elements before you begin scripting
 - AD_Element records must be created before AD_Column records (see Step 1 below)
 

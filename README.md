@@ -16,12 +16,12 @@ rg -l 'AD_InfoWindow' *-tool.md         # which tool covers a given AD table
 
 ## Credentials
 
-REST API account credentials are not in this repo, and neither is the production address. Both live in a private skill — `idempiere-production-access-tool` in the private `wi-idempiere-oeig` repo — whose loader reads them at source time, so the values never live in a repo. The `idempiere-rest-api-tool` skill owns authentication; the other skills that call the API point at it.
+REST API account credentials are not in this repo, and neither is the production address. Both live in a private skill — `idempiere-production-access-tool`, in your tenant's private `wi-idempiere-<your-tenant>` repo — whose loader reads them at source time, so the values never live in a repo. The `idempiere-rest-api-tool` skill owns authentication; the other skills that call the API point at it.
 
 ## Related Documentation
 
 - Standards for these documents: `../wi-base/WORK_INSTRUCTIONS.md`
 - Host-level Incus infrastructure (storage pools, networks, profiles): `wi-incus`
-- OEIG-specific iDempiere vocabulary and production database access: `wi-idempiere-oeig`
+- Tenant-specific iDempiere vocabulary and production database access: `wi-idempiere-<your-tenant>`
 
 Tags: #idempiere #application-dictionary #groovy #deploy

@@ -33,7 +33,7 @@ This is important because the REST API is the primary integration point for exte
 
 The purpose of this section is to say where the API address and the account credentials come from, so the blocks below run without anyone editing a credential into a script.
 
-Those values are OEIG-specific, so they live in a private skill — `idempiere-production-access-tool` in the private `wi-idempiere-oeig` repo — whose loader reads them at source time, so the values never live in a repo:
+Those values are tenant-specific, so they live in a private skill — `idempiere-production-access-tool`, in your tenant's private `wi-idempiere-<your-tenant>` repo — whose loader reads them at source time, so the values never live in a repo:
 
 ```bash
 source .pi/skills/idempiere-production-access-tool/env-var/idempiere-api-load-env.sh
