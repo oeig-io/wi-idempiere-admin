@@ -17,6 +17,7 @@ This is important because AI agents need to generate reports, confirm layout cha
 
 ## TOC
 
+- [Prerequisites](#prerequisites)
 - [Concepts](#concepts)
 - [Report Types](#report-types)
 - [Run a Menu Report](#run-a-menu-report)
@@ -24,6 +25,10 @@ This is important because AI agents need to generate reports, confirm layout cha
 - [Save and View Report Output](#save-and-view-report-output)
 - [Complete Examples](#complete-examples)
 - [Troubleshooting](#troubleshooting)
+
+## Prerequisites
+
+The account credentials live in a private skill, not in this repo. Source the loader from `idempiere-production-access-tool` (private repo `wi-idempiere-oeig`) — it exports `IDEMPIERE_API_URL` and the account credentials. Set `API_URL="${IDEMPIERE_API_URL:-http://localhost:8080/api/v1}"` once per session; the authentication steps in the `idempiere-rest-api-tool` skill produce the `SESSION_TOKEN` these blocks use.
 
 ## Concepts
 
@@ -62,7 +67,7 @@ psqli -t -A -c "SELECT Slugify(value) FROM ad_process WHERE name = 'Storage Deta
 # Returns: rv_storage
 
 # Get report metadata including parameters via REST API
-curl -sk "${API_URL}/processes/rv_storage" \
+curl -s "${API_URL}/processes/rv_storage" \
     -H "Authorization: Bearer $SESSION_TOKEN" | python3 -m json.tool
 ```
 
@@ -72,13 +77,13 @@ The response includes a `parameters` array with `parameterName` values for each 
 
 ```bash
 # Run with no parameters (all defaults)
-RESPONSE=$(curl -sk -X POST "${API_URL}/processes/${REPORT_SLUG}" \
+RESPONSE=$(curl -s -X POST "${API_URL}/processes/${REPORT_SLUG}" \
     -H "Content-Type: application/json" \
     -H "Authorization: Bearer $SESSION_TOKEN" \
     -d '{"report-type": "PDF"}')
 
 # Run with parameters
-RESPONSE=$(curl -sk -X POST "${API_URL}/processes/rv_storage" \
+RESPONSE=$(curl -s -X POST "${API_URL}/processes/rv_storage" \
     -H "Content-Type: application/json" \
     -H "Authorization: Bearer $SESSION_TOKEN" \
     -d '{
@@ -118,7 +123,7 @@ Use the print endpoint to produce the same output as clicking the Print toolbar 
 
 ```bash
 # Print a Sales Order as PDF
-curl -sk "${API_URL}/models/C_Order/${ORDER_ID}/print?\$report_type=PDF" \
+curl -s "${API_URL}/models/C_Order/${ORDER_ID}/print?\$report_type=PDF" \
     -H "Authorization: Bearer $SESSION_TOKEN"
 ```
 
@@ -177,23 +182,23 @@ This allows visual verification of report layout, column headers, data content, 
 End-to-end: authenticate, run Storage Detail report, save PDF, convert to image, and view.
 
 ```bash
-API_URL="https://localhost:9085/api/v1"
+API_URL="${IDEMPIERE_API_URL:-http://localhost:8080/api/v1}"
 
 # Authenticate
-AUTH_RESPONSE=$(curl -sk -X POST "${API_URL}/auth/tokens" \
+AUTH_RESPONSE=$(curl -s -X POST "${API_URL}/auth/tokens" \
     -H "Content-Type: application/json" \
-    -d '{"userName":"SuperUser","password":"System"}')
+    -d "{\"userName\":\"${IDEMPIERE_SYSTEM_USER}\",\"password\":\"${IDEMPIERE_SYSTEM_PASSWORD}\"}")
 TOKEN=$(echo "$AUTH_RESPONSE" | grep -o '"token":"[^"]*"' | head -1 | cut -d'"' -f4)
 
 # Select client context
-SESSION_RESPONSE=$(curl -sk -X PUT "${API_URL}/auth/tokens" \
+SESSION_RESPONSE=$(curl -s -X PUT "${API_URL}/auth/tokens" \
     -H "Content-Type: application/json" \
     -H "Authorization: Bearer $TOKEN" \
     -d '{"clientId":[CLIENT_ID],"roleId":[ROLE_ID],"organizationId":[ORG_ID],"warehouseId":0}')
 SESSION_TOKEN=$(echo "$SESSION_RESPONSE" | grep -o '"token":"[^"]*"' | head -1 | cut -d'"' -f4)
 
 # Run report
-RESPONSE=$(curl -sk -X POST "${API_URL}/processes/rv_storage" \
+RESPONSE=$(curl -s -X POST "${API_URL}/processes/rv_storage" \
     -H "Content-Type: application/json" \
     -H "Authorization: Bearer $SESSION_TOKEN" \
     -d '{"report-type": "PDF"}')
@@ -224,16 +229,16 @@ nix-shell -p poppler-utils --run \
 End-to-end: authenticate, print a Sales Order, save PDF, convert to image, and view.
 
 ```bash
-API_URL="https://localhost:9085/api/v1"
+API_URL="${IDEMPIERE_API_URL:-http://localhost:8080/api/v1}"
 
 # Authenticate
-AUTH_RESPONSE=$(curl -sk -X POST "${API_URL}/auth/tokens" \
+AUTH_RESPONSE=$(curl -s -X POST "${API_URL}/auth/tokens" \
     -H "Content-Type: application/json" \
-    -d '{"userName":"SuperUser","password":"System"}')
+    -d "{\"userName\":\"${IDEMPIERE_SYSTEM_USER}\",\"password\":\"${IDEMPIERE_SYSTEM_PASSWORD}\"}")
 TOKEN=$(echo "$AUTH_RESPONSE" | grep -o '"token":"[^"]*"' | head -1 | cut -d'"' -f4)
 
 # Select client context
-SESSION_RESPONSE=$(curl -sk -X PUT "${API_URL}/auth/tokens" \
+SESSION_RESPONSE=$(curl -s -X PUT "${API_URL}/auth/tokens" \
     -H "Content-Type: application/json" \
     -H "Authorization: Bearer $TOKEN" \
     -d '{"clientId":[CLIENT_ID],"roleId":[ROLE_ID],"organizationId":[ORG_ID],"warehouseId":0}')
@@ -243,7 +248,7 @@ SESSION_TOKEN=$(echo "$SESSION_RESPONSE" | grep -o '"token":"[^"]*"' | head -1 |
 ORDER_ID=$(psqli -t -A -c "SELECT c_order_id FROM c_order WHERE issotrx='Y' AND ad_client_id=[CLIENT_ID] ORDER BY c_order_id DESC LIMIT 1;")
 
 # Print the record (GET, not POST)
-RESPONSE=$(curl -sk "${API_URL}/models/C_Order/${ORDER_ID}/print?\$report_type=PDF" \
+RESPONSE=$(curl -s "${API_URL}/models/C_Order/${ORDER_ID}/print?\$report_type=PDF" \
     -H "Authorization: Bearer $SESSION_TOKEN")
 
 # Save PDF

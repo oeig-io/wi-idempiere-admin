@@ -17,6 +17,7 @@ This is important because the REST API is the primary integration point for exte
 
 ## TOC
 
+- [Setup and credentials](#setup-and-credentials)
 - [Authentication](#authentication)
 - [Creating API Roles for Client Access](#creating-api-roles-for-client-access)
 - [Common ID Lookups](#common-id-lookups)
@@ -28,21 +29,37 @@ This is important because the REST API is the primary integration point for exte
 - [Error Checking](#error-checking)
 - [Generating IDs and UUIDs in SQL Scripts](#generating-ids-and-uuids-in-sql-scripts)
 
+## Setup and credentials
+
+The purpose of this section is to say where the API address and the account credentials come from, so the blocks below run without anyone editing a credential into a script.
+
+Those values are OEIG-specific, so they live in a private skill — `idempiere-production-access-tool` in the private `wi-idempiere-oeig` repo — whose loader reads them at source time, so the values never live in a repo:
+
+```bash
+source .pi/skills/idempiere-production-access-tool/env-var/idempiere-api-load-env.sh
+```
+
+It exports `IDEMPIERE_API_URL` and the account pairs: `IDEMPIERE_SYSTEM_USER` / `IDEMPIERE_SYSTEM_PASSWORD` for system-level calls, `IDEMPIERE_ADMIN_USER` / `IDEMPIERE_ADMIN_PASSWORD` for tenant calls. This repo names no account of ours, no host, and no secret path — that is what keeps it publishable.
+
+> 📝 **Note** - Running against your own instance? Set the same variables yourself. The blocks fall back to `http://localhost:8080/api/v1` when `IDEMPIERE_API_URL` is unset.
+
+> ⚠️ **Warning** - A refused connection usually means the loader was not sourced; check that before assuming the credential is wrong.
+
 ## Authentication
 
-Two-step process: get token, then select context. The credentials and role depend on which client you need.
+Two-step process: get token, then select context. The credentials and role depend on which client you need. Both steps assume the loader has been sourced — see [Setup and credentials](#setup-and-credentials).
 
 ### Client-Level Calls
 
 For operations on tenant data (orders, invoices, business partners):
 
 ```bash
-API_URL="http://localhost:8080/api/v1"
+API_URL="${IDEMPIERE_API_URL:-http://localhost:8080/api/v1}"
 
-# Step 1: Authenticate as tenant admin
+# Step 1: Authenticate as the tenant admin
 AUTH_RESPONSE=$(curl -s -X POST "${API_URL}/auth/tokens" \
     -H "Content-Type: application/json" \
-    -d "{\"userName\":\"${ADMIN_USER}\",\"password\":\"${ADMIN_PASSWORD}\"}")
+    -d "{\"userName\":\"${IDEMPIERE_ADMIN_USER}\",\"password\":\"${IDEMPIERE_ADMIN_PASSWORD}\"}")
 
 TOKEN=$(echo "$AUTH_RESPONSE" | grep -o '"token":"[^"]*"' | head -1 | cut -d'"' -f4)
 
@@ -66,13 +83,13 @@ For operations on system/dictionary data (PackOut, native sequences, application
 3. **Process access**: The System API Access role needs explicit `ad_process_access` grants for each process
 
 ```bash
-API_URL="http://localhost:8080/api/v1"
+API_URL="${IDEMPIERE_API_URL:-http://localhost:8080/api/v1}"
 ROLE_ID=$(psqli -t -A -c "SELECT ad_role_id FROM ad_role WHERE name = 'System API Access';")
 
 # Step 1: Authenticate as SuperUser
 AUTH_RESPONSE=$(curl -s -X POST "${API_URL}/auth/tokens" \
     -H "Content-Type: application/json" \
-    -d '{"userName":"SuperUser","password":"System"}')
+    -d "{\"userName\":\"${IDEMPIERE_SYSTEM_USER}\",\"password\":\"${IDEMPIERE_SYSTEM_PASSWORD}\"}")
 
 TOKEN=$(echo "$AUTH_RESPONSE" | grep -o '"token":"[^"]*"' | head -1 | cut -d'"' -f4)
 

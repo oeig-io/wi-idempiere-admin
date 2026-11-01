@@ -17,6 +17,7 @@ This is important because ACME business operations require custom material attri
 
 ## Prerequisites
 
+- Source the loader from the `idempiere-production-access-tool` skill (private repo `wi-idempiere-oeig`) — it exports `IDEMPIERE_API_URL` and the account credentials; set `API_URL="${IDEMPIERE_API_URL:-http://localhost:8080/api/v1}"` and take `SESSION_TOKEN` from the `idempiere-rest-api-tool` skill's authentication steps
 - REST API access via System API Access role
 - See [idempiere-rest-api-tool.md](idempiere-rest-api-tool.md) for authentication patterns and API usage
 - This document requires System-Level API access. See [idempiere-rest-api-tool.md](idempiere-rest-api-tool.md) System-Level Calls section for details

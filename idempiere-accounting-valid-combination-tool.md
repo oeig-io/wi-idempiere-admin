@@ -153,11 +153,15 @@ WHERE vc.ad_client_id = 1000000
 
 This creates the charge. iDempiere will auto-create C_Charge_Acct with a default expense account.
 
+**Prerequisite:** source the loader from the `idempiere-production-access-tool` skill (private repo `wi-idempiere-oeig`) — it exports `IDEMPIERE_API_URL` and the account credentials.
+
 ```bash
+API_URL="${IDEMPIERE_API_URL:-http://localhost:8080/api/v1}"
+
 # Authenticate (see idempiere-rest-api-tool.md)
 AUTH_RESPONSE=$(curl -s -X POST "${API_URL}/auth/tokens" \
     -H "Content-Type: application/json" \
-    -d "{\"userName\":\"${ADMIN_USER}\",\"password\":\"${ADMIN_PASSWORD}\"}")
+    -d "{\"userName\":\"${IDEMPIERE_ADMIN_USER}\",\"password\":\"${IDEMPIERE_ADMIN_PASSWORD}\"}")
 
 # Create charge
 RESPONSE=$(curl -s -X POST "${API_URL}/models/C_Charge" \

@@ -72,10 +72,12 @@ Before running cache reset programmatically, ensure:
 
 ### REST API Pattern
 
+**Prerequisite:** source the loader from the `idempiere-production-access-tool` skill (private repo `wi-idempiere-oeig`) — it exports `IDEMPIERE_API_URL` and the account credentials.
+
 ```bash
 #!/usr/bin/env bash
 
-API_URL="http://localhost:8080/api/v1"
+API_URL="${IDEMPIERE_API_URL:-http://localhost:8080/api/v1}"
 PROCESS_SLUG="cache-reset"
 
 # Step 1: Get System API Access role ID
@@ -99,7 +101,7 @@ WHERE NOT EXISTS (
 # Step 3: Authenticate as SuperUser
 AUTH_RESPONSE=$(curl -s -X POST "${API_URL}/auth/tokens" \
     -H "Content-Type: application/json" \
-    -d '{"userName":"SuperUser","password":"System"}')
+    -d "{\"userName\":\"${IDEMPIERE_SYSTEM_USER}\",\"password\":\"${IDEMPIERE_SYSTEM_PASSWORD}\"}")
 
 TOKEN=$(echo "$AUTH_RESPONSE" | grep -o '"token":"[^"]*"' | head -1 | cut -d'"' -f4)
 
