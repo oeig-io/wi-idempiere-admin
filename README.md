@@ -16,7 +16,11 @@ rg -l 'AD_InfoWindow' *-tool.md         # which tool covers a given AD table
 
 ## Credentials
 
-REST API account credentials are not in this repo, and neither is the production address. Both live in a private skill — `idempiere-production-access-tool`, in your tenant's private `wi-idempiere-<your-tenant>` repo — whose loader reads them at source time, so the values never live in a repo. The `idempiere-rest-api-tool` skill owns authentication; the other skills that call the API point at it.
+REST API account credentials are not in this repo, and neither is the production address. Both live in your tenant's private `wi-idempiere-<your-tenant>` repo. To create one, see `idempiere-tenant-repo-tool`. The `idempiere-rest-api-tool` skill owns authentication; the other skills that call the API point at it.
+
+## Tenant Overrides
+
+A tenant can override any skill here by publishing a version of the same name with `-tenant-` before the type suffix, in its private repo. For example, `idempiere-groovy-deploy-pattern-tool` becomes `idempiere-groovy-deploy-pattern-tenant-tool`. The naming, modes, and description rules are in `idempiere-tenant-repo-tool`.
 
 ## Related Documentation
 
