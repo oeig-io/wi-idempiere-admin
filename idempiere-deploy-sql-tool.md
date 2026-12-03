@@ -79,7 +79,7 @@ Variables come from `deploy.properties` and are substituted by `envsubst`:
 
 > 📝 **Note** - `${CLIENT_NAME}` is the most frequently used variable. It drives lookups for AD_Client_ID, role IDs, and user IDs.
 
-> 🔗 **Reference** - `.sh` scripts receive these same variables as sourced environment variables from deploy.properties. See idempiere-golive-deploy CLAUDE.md for `.sh` execution details.
+> 🔗 **Reference** - `.sh` scripts receive these same variables as sourced environment variables from deploy.properties. See idempiere-golive-deploy AGENTS.md for `.sh` execution details.
 
 ## Client ID Lookup
 
