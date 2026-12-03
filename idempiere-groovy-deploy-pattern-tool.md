@@ -13,6 +13,8 @@ metadata:
 
 The standard pattern for deploying Groovy scripts (processes, callouts, model validators) into iDempiere's `ad_rule.script` column.
 
+> **Groovy first, plugin when needed.** Groovy is the preferred initial deployment. When complexity calls for a formal iDempiere plugin (Java libraries, code reuse, etc.), use [hengsin/idempiere-skills](https://github.com/hengsin/idempiere-skills) as a reference — clone it into `~/code/oeig/` or `$TMPDIR` for quick use.
+
 ## The Problem
 
 Groovy code must be stored in a PostgreSQL text column (`ad_rule.script`). Getting it there requires passing through multiple layers that each have escaping rules:
