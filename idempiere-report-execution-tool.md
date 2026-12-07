@@ -133,15 +133,18 @@ curl -s "${API_URL}/models/C_Order/${ORDER_ID}/print?\$report_type=PDF" \
 
 After receiving the REST API response, decode the base64 content, save it as a PDF, convert pages to images, and view them.
 
+Write into your private scratch directory — `$TMPDIR`, or `mktemp -d` where the host does not set one (see `wi-base/WORK_INSTRUCTIONS.md` → "Scratch Files").
+
 ### Step 1: Decode and Save PDF
 
 ```bash
 echo "$RESPONSE" | python3 -c "
-import sys, json, base64
+import sys, json, base64, os, tempfile
 data = json.load(sys.stdin)
 field = 'reportFile' if 'reportFile' in data else 'exportFile'
 pdf_data = base64.b64decode(data[field])
-with open('/tmp/report.pdf', 'wb') as f:
+out = os.environ.get('TMPDIR') or tempfile.mkdtemp()
+with open(os.path.join(out, 'report.pdf'), 'wb') as f:
     f.write(pdf_data)
 print('Saved:', data.get(field.replace('File','FileName'), 'report'))
 print('Size:', len(pdf_data), 'bytes')
@@ -156,21 +159,21 @@ Use `nix-shell` with `poppler-utils` to convert PDF pages to PNG:
 ```bash
 # Convert all pages at 150 DPI
 nix-shell -p poppler-utils --run \
-    "pdftoppm -png -r 150 /tmp/report.pdf /tmp/report_page"
+    "pdftoppm -png -r 150 $TMPDIR/report.pdf $TMPDIR/report_page"
 
 # Convert only first page (faster for quick checks)
 nix-shell -p poppler-utils --run \
-    "pdftoppm -png -r 150 -f 1 -l 1 /tmp/report.pdf /tmp/report_page"
+    "pdftoppm -png -r 150 -f 1 -l 1 $TMPDIR/report.pdf $TMPDIR/report_page"
 ```
 
-This produces files like `/tmp/report_page-01.png`, `/tmp/report_page-02.png`, etc.
+This produces files like `$TMPDIR/report_page-01.png`, `$TMPDIR/report_page-02.png`, etc.
 
 ### Step 3: View the Image
 
 Use the `read` tool to view the rendered page:
 
 ```
-read /tmp/report_page-01.png
+read "$TMPDIR/report_page-01.png"
 ```
 
 This allows visual verification of report layout, column headers, data content, and formatting.
@@ -205,23 +208,24 @@ RESPONSE=$(curl -s -X POST "${API_URL}/processes/rv_storage" \
 
 # Save PDF
 echo "$RESPONSE" | python3 -c "
-import sys, json, base64
+import sys, json, base64, os, tempfile
 data = json.load(sys.stdin)
 if data.get('isError'):
     print('ERROR:', data.get('summary'))
     sys.exit(1)
 field = 'reportFile' if 'reportFile' in data else 'exportFile'
-with open('/tmp/report.pdf', 'wb') as f:
+out = os.environ.get('TMPDIR') or tempfile.mkdtemp()
+with open(os.path.join(out, 'report.pdf'), 'wb') as f:
     f.write(base64.b64decode(data[field]))
 print('Saved:', data.get(field + 'Name'))
 "
 
 # Convert first page to image
 nix-shell -p poppler-utils --run \
-    "pdftoppm -png -r 150 -f 1 -l 1 /tmp/report.pdf /tmp/report_page"
+    "pdftoppm -png -r 150 -f 1 -l 1 $TMPDIR/report.pdf $TMPDIR/report_page"
 
 # View
-# Use: read /tmp/report_page-01.png
+# Use: read "$TMPDIR/report_page-01.png"
 ```
 
 ### Record Print (Sales Order)
@@ -253,23 +257,24 @@ RESPONSE=$(curl -s "${API_URL}/models/C_Order/${ORDER_ID}/print?\$report_type=PD
 
 # Save PDF
 echo "$RESPONSE" | python3 -c "
-import sys, json, base64
+import sys, json, base64, os, tempfile
 data = json.load(sys.stdin)
 if data.get('isError'):
     print('ERROR:', data.get('summary'))
     sys.exit(1)
 field = 'reportFile' if 'reportFile' in data else 'exportFile'
-with open('/tmp/sales_order.pdf', 'wb') as f:
+out = os.environ.get('TMPDIR') or tempfile.mkdtemp()
+with open(os.path.join(out, 'sales_order.pdf'), 'wb') as f:
     f.write(base64.b64decode(data[field]))
 print('Saved:', data.get(field + 'Name'))
 "
 
 # Convert first page to image
 nix-shell -p poppler-utils --run \
-    "pdftoppm -png -r 150 -f 1 -l 1 /tmp/sales_order.pdf /tmp/so_page"
+    "pdftoppm -png -r 150 -f 1 -l 1 $TMPDIR/sales_order.pdf $TMPDIR/so_page"
 
 # View
-# Use: read /tmp/so_page-1.png
+# Use: read "$TMPDIR/so_page-1.png"
 ```
 
 ## Troubleshooting

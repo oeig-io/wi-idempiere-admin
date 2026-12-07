@@ -35,7 +35,7 @@ All Groovy deploy scripts use `.sh` files (not `.sql`) with three steps:
 ### Step 1: Write Groovy to a temp file (quoted heredoc)
 
 ```bash
-cat > /tmp/my_groovy.sql << 'GROOVYEOF'
+cat > "$TMPDIR/my_groovy.sql" << 'GROOVYEOF'
 import org.compiere.util.DB
 import org.compiere.model.*
 
@@ -58,10 +58,10 @@ GROOVYEOF
 ### Step 2: Escape single quotes for SQL and embed in SQL file
 
 ```bash
-GROOVY_SCRIPT=$(cat /tmp/my_groovy.sql | sed "s/'/''/g")
-rm /tmp/my_groovy.sql
+GROOVY_SCRIPT=$(cat "$TMPDIR/my_groovy.sql" | sed "s/'/''/g")
+rm "$TMPDIR/my_groovy.sql"
 
-cat > /tmp/my_deploy.sql << SQLEOF
+cat > "$TMPDIR/my_deploy.sql" << SQLEOF
 DO \$\$
 DECLARE
     v_rule_id numeric;
@@ -93,8 +93,8 @@ SQLEOF
 ### Step 3: Pipe to psqli
 
 ```bash
-cat /tmp/my_deploy.sql | psqli
-rm /tmp/my_deploy.sql
+cat "$TMPDIR/my_deploy.sql" | psqli
+rm "$TMPDIR/my_deploy.sql"
 ```
 
 **Why this works:**
@@ -116,7 +116,7 @@ set -euo pipefail
 echo ">>> Creating Groovy process..."
 
 # Step 1: Write clean Groovy
-cat > /tmp/my_groovy.sql << 'GROOVYEOF'
+cat > "$TMPDIR/my_groovy.sql" << 'GROOVYEOF'
 import org.compiere.util.DB
 import org.compiere.util.Env
 import org.compiere.model.*
@@ -138,10 +138,10 @@ return "@OK@ Category: " + catName
 GROOVYEOF
 
 # Step 2: Escape and embed in SQL
-GROOVY_SCRIPT=$(cat /tmp/my_groovy.sql | sed "s/'/''/g")
-rm /tmp/my_groovy.sql
+GROOVY_SCRIPT=$(cat "$TMPDIR/my_groovy.sql" | sed "s/'/''/g")
+rm "$TMPDIR/my_groovy.sql"
 
-cat > /tmp/my_process.sql << SQLEOF
+cat > "$TMPDIR/my_process.sql" << SQLEOF
 DO \$\$
 DECLARE
     v_rule_id numeric;
@@ -182,8 +182,8 @@ END \$\$;
 SQLEOF
 
 # Step 3: Execute
-cat /tmp/my_process.sql | psqli
-rm /tmp/my_process.sql
+cat "$TMPDIR/my_process.sql" | psqli
+rm "$TMPDIR/my_process.sql"
 ```
 
 ## Non-Groovy SQL in .sh Scripts
@@ -191,27 +191,27 @@ rm /tmp/my_process.sql
 For SQL that does not contain Groovy (e.g., AD_Element, AD_Column, AD_Field inserts), use `cat | psqli` with a quoted heredoc:
 
 ```bash
-cat > /tmp/phase.sql << 'SQLEOF'
+cat > "$TMPDIR/phase.sql" << 'SQLEOF'
 INSERT INTO ad_element (...)
 SELECT ...
 WHERE NOT EXISTS (...);
 SQLEOF
 
-cat /tmp/phase.sql | psqli
-rm /tmp/phase.sql
+cat "$TMPDIR/phase.sql" | psqli
+rm "$TMPDIR/phase.sql"
 ```
 
 For SQL that needs bash variable substitution (e.g., IDs from previous phases), use an unquoted heredoc:
 
 ```bash
-cat > /tmp/phase.sql << SQLEOF
+cat > "$TMPDIR/phase.sql" << SQLEOF
 INSERT INTO ad_ref_list (... ad_reference_id ...)
 SELECT ... $REF_ID ...
 WHERE NOT EXISTS (...);
 SQLEOF
 
-cat /tmp/phase.sql | psqli
-rm /tmp/phase.sql
+cat "$TMPDIR/phase.sql" | psqli
+rm "$TMPDIR/phase.sql"
 ```
 
 ## Applying to All Groovy Types
